@@ -45,17 +45,8 @@ class OSCReceiver:
             self.oscpy_handlers = {}
         
     def eeg_handler(self, address: str, *args):
-        """Handle incoming EEG data and update last received time"""
+        """Record when EEG data last arrived (args: TP9, AF7, AF8, TP10 in microvolts)"""
         self.last_data_time = time.time()
-
-        try:
-            raw_line = args[0]  # E.g., "1748953246.274425, /muse/eeg, 763.583565393, ..."
-            
-            # Print the original line to preserve timestamp
-            print(raw_line)
-
-        except Exception as e:
-            print(f"Error parsing EEG data: {e}")
 
     def is_connected(self):
         """Check if data is being received (connection is active)"""

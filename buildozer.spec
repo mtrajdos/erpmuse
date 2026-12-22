@@ -14,7 +14,7 @@ android.logcat_filters = *S python:D
 android.manifest.launch_mode = singleTask
 android.manifest.orientation = landscape
 android.presplash_color = #000000
-icon.filename = ./sprites/fixation_cross.png
+icon.filename = ./erpmuse/sprites/fixation_cross.png
 
 # (str) Title of your application
 title = ES

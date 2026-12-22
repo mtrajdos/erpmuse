@@ -1,4 +1,18 @@
 """Main application entry point"""
+import argparse
+import os
+import sys
+
+# Parse arguments before importing Kivy, which otherwise rejects unknown options
+os.environ["KIVY_NO_ARGS"] = "1"
+parser = argparse.ArgumentParser(description="ERP experiment for the Muse EEG headset")
+parser.add_argument(
+    "--simulate",
+    action="store_true",
+    help="stream simulated Mind Monitor EEG data, so no headset is needed"
+)
+args = parser.parse_args(sys.argv[1:] if __name__ == "__main__" else [])
+
 from kivy.config import Config
 from kivy.core.window import Window
 from kivy.app import App
@@ -22,7 +36,7 @@ Config.set('graphics', 'maxfps', '0')
 Config.write()
 
 class EmoScenes(App):
-    def __init__(self, **kwargs):
+    def __init__(self, simulate_eeg=False, **kwargs):
         super().__init__(**kwargs)
         
         # Initialize configuration
@@ -50,6 +64,14 @@ class EmoScenes(App):
         
         # Start OSC receiver
         osc_receiver.start()
+        
+        # Optionally replace the headset with a simulated stream
+        self.eeg_simulator = None
+        if simulate_eeg:
+            from erpmuse.eeg_simulator import EEGSimulator
+            self.eeg_simulator = EEGSimulator(osc_receiver.ip, osc_receiver.port)
+            self.eeg_simulator.start()
+            Logger.info("Streaming simulated EEG data")
         
     def _setup_platform(self):
         """Configure platform-specific settings"""
@@ -87,14 +109,12 @@ class EmoScenes(App):
         # Initialize experiment parameters
         experiment_params = self.param_controller.get_experiment_params()
         
-        # Initialize logger
-        self.logger.initialize(experiment_params)
-        
         # Initialize flow controller
         self.flow_controller.initialize(self.param_controller)
         
-        # Update total images count for logging
+        # Initialize logger once the images are counted, as its header includes the total
         experiment_params['total_images'] = len(self.flow_controller.preloaded_images)
+        self.logger.initialize(experiment_params)
         
         # Show instructions
         self.ui_controller.show_instructions()
@@ -108,7 +128,9 @@ class EmoScenes(App):
         # Stop monitoring
         self.connection_monitor.stop_monitoring()
         
-        # Stop OSC receiver
+        # Stop simulated stream and OSC receiver
+        if self.eeg_simulator:
+            self.eeg_simulator.stop()
         osc_receiver.stop()
         
         # Close logger
@@ -119,6 +141,6 @@ class EmoScenes(App):
 
 if __name__ == "__main__":
     try:
-        EmoScenes().run()
+        EmoScenes(simulate_eeg=args.simulate).run()
     except Exception as e:
         Logger.error(f'Application Error: {str(e)}')

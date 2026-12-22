@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+kivy_venv/
+venv/
+.venv/
+
+# Experiment output
+logs/
+
+# Android builds
+.buildozer/
+bin/
