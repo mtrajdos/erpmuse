@@ -1,5 +1,6 @@
 # Python
 __pycache__/
+.pytest_cache/
 *.pyc
 kivy_venv/
 venv/
@@ -8,6 +9,14 @@ venv/
 # Experiment output
 logs/
 
-# Android builds
+# Analysis output
+trials_*/
+averages_*/
+*_trial_timestamps_*.csv
+trialSegmenter_*.log
+
+# Android builds, which can contain restricted images
 .buildozer/
 bin/
+*.apk
+*.aab

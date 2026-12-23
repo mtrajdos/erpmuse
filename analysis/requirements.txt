@@ -1,0 +1,7 @@
+mne>=1.8.0,<1.14
+numpy>=1.26.0
+pandas>=2.2.0
+matplotlib>=3.9.0
+scipy>=1.14.0
+scikit-learn
+edfio>=0.4.4
