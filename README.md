@@ -65,3 +65,7 @@ To use your own images, put 1024x768 px `.jpg` files in `stimulus_app/erpmuse/st
 venv\Scripts\python -m pip install pytest
 venv\Scripts\python -m pytest tests
 ```
+
+## License
+
+The code is available under the [MIT License](LICENSE). It does not cover the IAPS images, which are not included.
